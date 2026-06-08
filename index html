@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Media_Davv | New Start</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --bg-dark: #0f0f12;
+            --card-bg: #1e1e24;
+            --text-main: #ffffff;
+            --text-sub: #b2bec3;
+            --danger: #ff7675;
+            --nav-height: 70px;
+            --glass: rgba(30, 30, 36, 0.85);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg-dark); color: var(--text-main); height: 100vh; 
+            overflow: hidden; display: flex; flex-direction: column; 
+            background-image: radial-gradient(circle at top right, #1a1a2e 0%, #0f0f12 100%);
+        }
+
+        /* --- LOGIN --- */
+        #login-overlay { 
+            position: fixed; inset: 0; background: var(--bg-dark); z-index: 9999; 
+            display: flex; justify-content: center; align-items: center; 
+            backdrop-filter: blur(10px);
+        }
+        .login-box { 
+            background: var(--card-bg); padding: 2.5rem; border-radius: 30px; width: 85%; max-width: 380px; text-align: center; 
+            box-shadow: 0 0 60px rgba(108, 92, 231, 0.15); border: 1px solid rgba(255,255,255,0.05);
+        }
+        .pass-input { 
+            width: 100%; padding: 15px; border-radius: 15px; border: 1px solid #333; 
+            background: #2d2d35; color: white; margin: 2rem 0; text-align: center; font-size: 1.5rem; letter-spacing: 10px; 
+        }
+        .btn-login { width: 100%; padding: 15px; border: none; border-radius: 15px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; font-weight: 600; cursor: pointer; }
+
+        /* --- HEADER --- */
+        header { 
+            padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; 
+            background: var(--glass); backdrop-filter: blur(15px); z-index: 100; 
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .brand { font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .blue-check { color: #0984e3; }
+
+        /* --- MAIN CONTAINER --- */
+        #main-container {
+            flex: 1; overflow-y: auto; overflow-x: hidden;
+            scroll-behavior: smooth;
+            padding-bottom: calc(var(--nav-height) + 20px);
+        }
+
+        .tab-content { display: none; padding: 1rem; max-width: 600px; margin: 0 auto; animation: slideUp 0.4s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- CARDS --- */
+        .post-card { 
+            background: var(--card-bg); border-radius: 24px; overflow: hidden; 
+            margin-bottom: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.2); position: relative;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+        .post-image { width: 100%; height: auto; display: block; max-height: 500px; object-fit: cover; }
+        .post-content { padding: 1.5rem; }
+        
+        /* --- STYLISH AUDIO PLAYER --- */
+        .audio-widget {
+            background: linear-gradient(135deg, #2d2d35, #1e1e24);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .music-icon-box {
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 15px;
+            display: flex; justify-content: center; align-items: center;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        
+        .track-info { flex: 1; }
+        .track-title { font-weight: 600; font-size: 1rem; color: white; margin-bottom: 5px; }
+        
+        audio {
+            width: 100%;
+            height: 40px;
+            margin-top: 10px;
+            filter: invert(1) hue-rotate(180deg);
+            opacity: 0.8;
+        }
+
+        .lyrics-box {
+            margin-top: 15px;
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            color: #dfe6e9;
+            white-space: pre-line;
+            max-height: 200px;
+            overflow-y: auto;
+            border-left: 4px solid var(--secondary);
+        }
+
+        /* --- ALBUM GRID --- */
+        .album-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .album-item { aspect-ratio: 1/1; border-radius: 20px; overflow: hidden; background: #333; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .album-item img { width: 100%; height: 100%; object-fit: cover; transition: 0.3s; }
+        .album-item:hover img { transform: scale(1.05); }
+
+        /* --- PROFILE --- */
+        .profile-header { text-align: center; padding: 2rem 0; }
+        .profile-pic-large { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid var(--card-bg); box-shadow: 0 0 0 4px var(--primary); }
+        
+        /* --- BOTTOM NAV --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: var(--nav-height);
+            background: var(--glass); backdrop-filter: blur(20px);
+            display: flex; justify-content: space-around; align-items: center; z-index: 500;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .nav-item { color: var(--text-sub); text-align: center; font-size: 0.75rem; cursor: pointer; width: 20%; transition: 0.3s; }
+        .nav-item i { font-size: 1.4rem; margin-bottom: 4px; display: block; transition: 0.3s; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item.active i { transform: translateY(-5px); }
+
+        /* --- FAB & MODAL --- */
+        .fab {
+            position: fixed; bottom: 90px; right: 20px; width: 65px; height: 65px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 50%; display: none;
+            justify-content: center; align-items: center; color: white; font-size: 1.8rem;
+            box-shadow: 0 10px 25px rgba(108, 92, 231, 0.5); z-index: 90;
+        }
+        #upload-modal {
+            position: fixed; inset: 0; background: var(--bg-dark); z-index: 200; display: none;
+            flex-direction: column; padding: 1.5rem; overflow-y: auto;
+        }
+        .form-input { width: 100%; padding: 15px; background: #2d2d35; border: 1px solid #444; border-radius: 15px; color: white; margin-bottom: 1rem; outline: none; }
+        textarea.form-input { min-height: 120px; resize: vertical; }
+        .btn-publish { width: 100%; padding: 18px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border: none; border-radius: 15px; color: white; font-weight: bold; cursor: pointer; font-size: 1rem; }
+        
+        /* DELETE BUTTON */
+        .delete-btn { 
+            position: absolute; top: 15px; right: 15px; 
+            background: rgba(0,0,0,0.6); color: var(--danger); 
+            width: 40px; height: 40px; border-radius: 50%; 
+            display: none; justify-content: center; align-items: center; 
+            z-index: 10; border: 1px solid var(--danger);
+            backdrop-filter: blur(5px); transition: 0.2s;
+        }
+        .delete-btn:hover { background: var(--danger); color: white; transform: scale(1.1); }
+
+        /* RESET BUTTON */
+        .btn-reset {
+            background: transparent; border: 1px solid var(--danger); color: var(--danger);
+            padding: 10px 20px; border-radius: 10px; margin-top: 20px; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN -->
+    <div id="login-overlay">
+        <div class="login-box">
+            <h1 class="login-title">Media_Davv</h1>
+            <p style="color:var(--text-sub); margin-bottom:10px;">Secure Access</p>
+            <input type="password" id="access-code" class="pass-input" placeholder="••••" maxlength="4">
+            <button onclick="checkLogin()" class="btn-login">ENTER SYSTEM</button>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <div class="brand">Media_Davv <i class="fas fa-check-circle blue-check"></i></div>
+        <div id="header-status" style="font-size:0.8rem; color:var(--text-sub);">Guest</div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div id="main-container">
+        <div id="tab-home" class="tab-content active"><div id="feed-home"></div></div>
+        <div id="tab-music" class="tab-content"><h2 style="margin-bottom:1rem; padding-left:0.5rem;">Music Library</h2><div id="feed-music"></div></div>
+        <div id="tab-album" class="tab-content"><h2 style="margin-bottom:1rem; padding-left:0.5rem;">Gallery</h2><div id="feed-album" class="album-grid"></div></div>
+        <div id="tab-quotes" class="tab-content"><h2 style="margin-bottom:1rem; padding-left:0.5rem;">Quotes</h2><div id="feed-quotes"></div></div>
+        <div id="tab-profile" class="tab-content">
+            <div class="profile-header">
+                <img id="profile-img" src="https://via.placeholder.com/150" class="profile-pic-large">
+                <h2 id="profile-name">Davv</h2>
+                <p id="profile-bio" style="color:var(--text-sub);">Official Account</p>
+                <button class="btn-edit" onclick="openProfileEdit()" style="background:#2d2d35; color:white; border:none; padding:10px 25px; border-radius:25px; margin-top:15px;">Edit Profile</button>
+                
+                <!-- ADMIN ONLY: RESET DATABASE -->
+                <button id="btn-reset-db" class="btn-reset" style="display:none;" onclick="resetDatabase()">
+                    <i class="fas fa-trash-alt"></i> Reset All Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN FAB -->
+    <div class="fab" id="admin-fab" onclick="document.getElementById('upload-modal').style.display='flex'"><i class="fas fa-plus"></i></div>
+
+    <!-- UPLOAD MODAL -->
+    <div id="upload-modal">
+        <div style="display:flex; justify-content:space-between; margin-bottom:2rem;">
+            <h2>New Post</h2>
+            <i class="fas fa-times" onclick="document.getElementById('upload-modal').style.display='none'" style="font-size:1.5rem; cursor:pointer;"></i>
+        </div>
+        
+        <label style="color:var(--text-sub);">Photo</label>
+        <input type="file" id="up-photo" accept="image/*" class="form-input">
+        
+        <label style="color:var(--text-sub);">Audio File (MP3)</label>
+        <input type="file" id="up-audio" accept="audio/*" class="form-input">
+        
+        <input type="text" id="up-song-title" class="form-input" placeholder="Song Title">
+        
+        <label style="color:var(--text-sub);">Lyrics</label>
+        <textarea id="up-lyrics" class="form-input" placeholder="Paste lyrics here..."></textarea>
+        
+        <label style="color:var(--text-sub);">Caption / Quote</label>
+        <textarea id="up-quote" class="form-input" placeholder="Write something..."></textarea>
+        
+        <button class="btn-publish" onclick="submitPost()">PUBLISH</button>
+    </div>
+
+    <!-- PROFILE EDIT MODAL -->
+    <div id="profile-modal" style="display:none; position:fixed; inset:0; background:var(--bg-dark); z-index:200; padding:2rem; overflow-y:auto;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:2rem;">
+            <h2>Edit Profile</h2>
+            <i class="fas fa-times" onclick="document.getElementById('profile-modal').style.display='none'" style="font-size:1.5rem; cursor:pointer;"></i>
+        </div>
+        <input type="text" id="edit-pfp-url" class="form-input" placeholder="Profile Photo URL">
+        <input type="text" id="edit-name" class="form-input" placeholder="Name">
+        <textarea id="edit-bio" class="form-input" placeholder="Bio"></textarea>
+        <button class="btn-publish" onclick="saveProfile()">SAVE PROFILE</button>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('home', this)"><i class="fas fa-home"></i>Home</div>
+        <div class="nav-item" onclick="switchTab('music', this)"><i class="fas fa-music"></i>Music</div>
+        <div class="nav-item" onclick="switchTab('album', this)"><i class="fas fa-images"></i>Album</div>
+        <div class="nav-item" onclick="switchTab('quotes', this)"><i class="fas fa-quote-right"></i>Quotes</div>
+        <div class="nav-item" onclick="switchTab('profile', this)"><i class="fas fa-user"></i>Profile</div>
+    </nav>
+
+    <!-- FIREBASE SDK (DATABASE BARU) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getDatabase, ref, push, onValue, remove, set } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+        // KONFIGURASI DATABASE BARU (KOSONG)
+        const firebaseConfig = {
+            databaseURL: "https://baru-7830f-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let currentUserRole = 'guest';
+        let userProfile = { name: 'Davv', bio: 'Official Account', pfp: 'https://via.placeholder.com/150' };
+
+        // --- LOGIN ---
+        window.checkLogin = function() {
+            const code = document.getElementById('access-code').value;
+            if (code === '2026') {
+                currentUserRole = 'admin';
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('admin-fab').style.display = 'flex';
+                document.getElementById('header-status').innerText = 'Admin';
+                document.getElementById('btn-reset-db').style.display = 'inline-block';
+                loadProfile();
+            } else if (code === '2025') {
+                currentUserRole = 'guest';
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('header-status').innerText = 'Guest';
+                loadProfile();
+            } else {
+                alert("Wrong Code");
+            }
+        }
+
+        // --- TAB SWITCHING ---
+        window.switchTab = function(tabName, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // --- COMPRESS IMAGE ---
+        function compressImage(file, callback) {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = function(event) {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    const MAX_WIDTH = 800;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > MAX_WIDTH) {
+                        height *= MAX_WIDTH / width;
+                        width = MAX_WIDTH;
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                    callback(dataUrl);
+                }
+            }
+        }
+
+        // --- CONVERT AUDIO TO BASE64 ---
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // --- UPLOAD POST ---
+        window.submitPost = async function() {
+            const photoFile = document.getElementById('up-photo').files[0];
+            const audioFile = document.getElementById('up-audio').files[0];
+            const songTitle = document.getElementById('up-song-title').value;
+            const lyrics = document.getElementById('up-lyrics').value;
+            const quote = document.getElementById('up-quote').value;
+            const btn = document.querySelector('.btn-publish');
+
+            btn.innerText = "UPLOADING...";
+            btn.disabled = true;
+
+            try {
+                let photoBase64 = null;
+                let audioBase64 = null;
+
+                if (photoFile) {
+                    await new Promise((resolve) => {
+                        compressImage(photoFile, (result) => {
+                            photoBase64 = result;
+                            resolve();
+                        });
+                    });
+                }
+
+                if (audioFile) {
+                    if(audioFile.size > 5 * 1024 * 1024) {
+                        if(!confirm("File audio besar (>5MB) mungkin lambat. Lanjutkan?")) throw new Error("Cancelled");
+                    }
+                    audioBase64 = await fileToBase64(audioFile);
+                }
+
+                const newPostRef = push(ref(db, 'posts'));
+                await set(newPostRef, {
+                    image: photoBase64,
+                    audio: audioBase64,
+                    songTitle: songTitle,
+                    lyrics: lyrics,
+                    quote: quote,
+                    timestamp: Date.now(),
+                    date: new Date().toLocaleDateString('id-ID') + ' • ' + new Date().toLocaleTimeString('id-ID'),
+                    author: userProfile.name,
+                    authorPic: userProfile.pfp
+                });
+
+                document.getElementById('upload-modal').style.display = 'none';
+                btn.innerText = "PUBLISH";
+                btn.disabled = false;
+                
+                // Reset Inputs
+                document.getElementById('up-photo').value = "";
+                document.getElementById('up-audio').value = "";
+                document.getElementById('up-song-title').value = "";
+                document.getElementById('up-lyrics').value = "";
+                document.getElementById('up-quote').value = "";
+
+            } catch (error) {
+                console.error(error);
+                alert("Error: " + error.message);
+                btn.innerText = "PUBLISH";
+                btn.disabled = false;
+            }
+        }
+
+        // --- PROFILE LOGIC ---
+        window.openProfileEdit = function() {
+            document.getElementById('profile-modal').style.display = 'block';
+            document.getElementById('edit-name').value = userProfile.name;
+            document.getElementById('edit-bio').value = userProfile.bio;
+            document.getElementById('edit-pfp-url').value = userProfile.pfp;
+        }
+
+        window.saveProfile = function() {
+            const name = document.getElementById('edit-name').value;
+            const bio = document.getElementById('edit-bio').value;
+            const pfp = document.getElementById('edit-pfp-url').value;
+            
+            set(ref(db, 'profile'), { name, bio, pfp }).then(() => {
+                document.getElementById('profile-modal').style.display = 'none';
+            });
+        }
+
+        // --- RESET DATABASE (ADMIN ONLY) ---
+        window.resetDatabase = function() {
+            if(confirm("PERINGATAN: Semua postingan akan dihapus permanen! Lanjutkan?")) {
+                remove(ref(db, 'posts')).then(() => {
+                    alert("Database Bersih!");
+                });
+            }
+        }
+
+        function loadProfile() {
+            onValue(ref(db, 'profile'), (snap) => {
+                if(snap.exists()) {
+                    userProfile = snap.val();
+                    document.getElementById('profile-name').innerText = userProfile.name;
+                    document.getElementById('profile-bio').innerText = userProfile.bio;
+                    document.getElementById('profile-img').src = userProfile.pfp;
+                }
+            });
+        }
+
+        // --- LOAD FEEDS ---
+        function loadFeeds() {
+            onValue(ref(db, 'posts'), (snapshot) => {
+                const data = snapshot.val();
+                const homeFeed = document.getElementById('feed-home');
+                const musicFeed = document.getElementById('feed-music');
+                const albumFeed = document.getElementById('feed-album');
+                const quotesFeed = document.getElementById('feed-quotes');
+
+                homeFeed.innerHTML = ""; musicFeed.innerHTML = ""; albumFeed.innerHTML = ""; quotesFeed.innerHTML = "";
+
+                if(!data) {
+                    homeFeed.innerHTML = "<p style='text-align:center; color:#666; margin-top:50px;'>Database Kosong. Mulai posting sekarang!</p>";
+                    return;
+                }
+
+                const posts = Object.entries(data).reverse();
+
+                posts.forEach(([key, post]) => {
+                    // DELETE BUTTON LOGIC
+                    const deleteBtn = currentUserRole === 'admin' 
+                        ? `<button class="delete-btn" style="display:flex" onclick="deletePost('${key}')"><i class="fas fa-trash"></i></button>` : '';
+
+                    const hasAudio = post.audio ? true : false;
+                    const hasImage = post.image ? true : false;
+                    const authorPic = post.authorPic || userProfile.pfp;
+
+                    const html = `
+                        <div class="post-card">
+                            ${deleteBtn}
+                            ${hasImage ? `<img src="${post.image}" class="post-image" loading="lazy">` : ''}
+                            <div class="post-content">
+                                <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                                    <img src="${authorPic}" style="width:35px; height:35px; border-radius:50%; object-fit:cover; border:2px solid var(--primary);">
+                                    <div>
+                                        <div style="font-weight:600; font-size:0.95rem;">${post.author} <i class="fas fa-check-circle blue-check" style="font-size:0.7rem;"></i></div>
+                                        <div style="font-size:0.75rem; color:var(--text-sub);">${post.date}</div>
+                                    </div>
+                                </div>
+                                
+                                ${post.quote ? `<div style="font-style:italic; color:var(--secondary); margin-bottom:15px; line-height:1.6; font-size:1.05rem;">"${post.quote}"</div>` : ''}
+
+                                ${hasAudio ? `
+                                    <div class="audio-widget">
+                                        <div class="music-icon-box">
+                                            <i class="fas fa-music"></i>
+                                        </div>
+                                        <div class="track-info">
+                                            <div class="track-title">${post.songTitle || 'Unknown Track'}</div>
+                                            <audio controls preload="none">
+                                                <source src="${post.audio}" type="audio/mpeg">
+                                            </audio>
+                                        </div>
+                                    </div>
+                                    ${post.lyrics ? `<div class="lyrics-box">${post.lyrics}</div>` : ''}
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+
+                    homeFeed.innerHTML += html;
+                    if(hasAudio) musicFeed.innerHTML += html;
+                    if(hasImage) albumFeed.innerHTML += `<div class="album-item"><img src="${post.image}" loading="lazy"></div>`;
+                    if(post.quote) quotesFeed.innerHTML += html;
+                });
+            });
+        }
+
+        window.deletePost = function(key) {
+            if(confirm("Hapus postingan ini secara permanen?")) {
+                remove(ref(db, 'posts/' + key));
+            }
+        }
+
+        // Start
+        loadFeeds();
+
+    </script>
+</body>
+</html>
